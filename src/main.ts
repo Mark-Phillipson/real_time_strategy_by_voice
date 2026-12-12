@@ -124,7 +124,7 @@ commandForm.addEventListener("submit", (event) => {
   const response = battlefield.handleCommand(parseCommand(raw));
   addMessage("HQ / SYSTEM", response);
   commandInput.value = "";
-  commandInput.focus();
+  commandInput.blur();
   updateState();
 });
 
