@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101817" />
+    <meta name="description" content="A single-player, voice-first real-time strategy game controlled through an accessible command console." />
+    <title>Frontline Command — Tactical Operations</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">FC</div>
+          <div>
+            <p class="eyebrow">NATO JOINT OPERATIONS · 2041</p>
+            <h1>FRONTLINE <span>COMMAND</span></h1>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="system-indicator"><span class="indicator-dot"></span> SIMULATION ONLINE</span>
+          <span class="build-tag">PROTOTYPE 0.1</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="battle-panel" aria-labelledby="battlefield-heading">
+          <div class="panel-heading battle-heading">
+            <div>
+              <p class="eyebrow">THEATRE OF OPERATIONS</p>
+              <h2 id="battlefield-heading">TACTICAL OVERVIEW</h2>
+            </div>
+            <div class="battle-state" id="battle-state" aria-live="polite">
+              <span class="state-dot"></span><span id="battle-state-text">TACTICAL PAUSE</span>
+            </div>
+          </div>
+          <div class="battlefield-frame">
+            <div id="battlefield" aria-label="Battlefield map. All gameplay orders are issued through the command console." role="img"></div>
+            <div class="map-overlay map-overlay-top">
+              <span id="map-mission-name">OPERATION NORTHERN RELAY</span>
+              <span>SECTOR 04 · GRID KILO</span>
+            </div>
+            <div class="map-overlay map-overlay-bottom">
+              <span>FRIENDLY <strong id="friendly-count">4</strong></span>
+              <span>HOSTILE <strong id="hostile-count">3</strong></span>
+              <span>OBJECTIVE <strong id="capture-readout">0%</strong></span>
+            </div>
+          </div>
+          <div class="battle-footer">
+            <div class="legend">
+              <span><i class="legend-dot friendly"></i> Friendly</span>
+              <span><i class="legend-dot hostile"></i> Hostile</span>
+              <span><i class="legend-ring"></i> Objective</span>
+            </div>
+            <p id="mission-summary">Secure the relay station and hold the area for 15 seconds.</p>
+          </div>
+        </section>
+
+        <aside class="command-panel" aria-label="Mission and command console">
+          <section class="mission-section">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">MISSION CONTROL</p>
+                <h2>OPERATION BRIEF</h2>
+              </div>
+              <span class="section-index">01</span>
+            </div>
+            <label for="mission-select">Select operation</label>
+            <select id="mission-select">
+              <option value="northern-relay">Operation Northern Relay</option>
+              <option value="river-crossing">Operation River Crossing</option>
+              <option value="black-winter">Operation Black Winter</option>
+            </select>
+            <label for="difficulty-select">Threat assessment</label>
+            <select id="difficulty-select">
+              <option value="easy">Easy · Training</option>
+              <option value="standard" selected>Standard · Operational</option>
+              <option value="hard">Hard · Severe</option>
+              <option value="impossible">Impossible · No margin</option>
+            </select>
+            <button class="secondary-button full-width" id="restart-button" type="button">RESTART OPERATION</button>
+          </section>
+
+          <section class="command-section">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">DIRECTIVE INTERFACE</p>
+                <h2>COMMAND CHANNEL</h2>
+              </div>
+              <span class="section-index">02</span>
+            </div>
+            <div class="command-note">
+              <span class="command-note-icon" aria-hidden="true">⌁</span>
+              <p>Use your existing dictation tool to enter orders. The simulation pauses as soon as this field receives focus or text.</p>
+            </div>
+            <div id="command-history" class="command-history" role="log" aria-live="polite" aria-relevant="additions">
+              <div class="message system-message">
+                <span class="message-source">HQ / SYSTEM</span>
+                <p>Command channel ready. All units standing by. Issue orders, then say “resume” when ready.</p>
+              </div>
+            </div>
+            <form id="command-form" autocomplete="off">
+              <label for="command-input">Enter tactical order</label>
+              <textarea id="command-input" rows="2" spellcheck="false" placeholder="e.g. Take team 2 north east…" aria-describedby="command-help"></textarea>
+              <p id="command-help" class="input-help">Examples: “Team 2 north east” · “Section 3 dig in” · “Deploy all tanks west”</p>
+              <button class="primary-button full-width" type="submit">TRANSMIT ORDER <span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+
+          <section class="unit-section">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">FORCE STATUS</p>
+                <h2>YOUR UNITS</h2>
+              </div>
+              <span class="section-index">03</span>
+            </div>
+            <div class="unit-list">
+              <div class="unit-row"><span class="unit-number">01</span><span class="unit-name">Recon squad</span><span class="unit-type">INF</span></div>
+              <div class="unit-row"><span class="unit-number">02</span><span class="unit-name">Rifle section</span><span class="unit-type">INF</span></div>
+              <div class="unit-row"><span class="unit-number">03</span><span class="unit-name">Vanguard armour</span><span class="unit-type tank-type">ARM</span></div>
+              <div class="unit-row"><span class="unit-number">04</span><span class="unit-name">Combat engineers</span><span class="unit-type">ENG</span></div>
+            </div>
+          </section>
+
+          <div class="pause-controls">
+            <button class="resume-button" id="resume-button" type="button" aria-label="Resume battle simulation">▶ &nbsp; RESUME BATTLE</button>
+            <p>Orders are processed under tactical pause. The battlefield only advances when you resume.</p>
+          </div>
+        </aside>
+      </main>
+      <footer class="app-footer">
+        <span>FRONTLINE COMMAND</span>
+        <span>VOICE-ASSISTIVE INPUT · NO MICROPHONE ACCESS · SINGLE PLAYER</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
