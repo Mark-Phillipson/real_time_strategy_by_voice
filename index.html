@@ -100,9 +100,9 @@
               </div>
             </div>
             <form id="command-form" autocomplete="off">
-              <label for="command-input">Enter tactical order</label>
+              <label for="command-input" class="command-input-label">Enter tactical order <span class="access-key-hint">Focus: <kbd>Alt</kbd> + <kbd>C</kbd></span></label>
               <div class="command-input-wrap">
-                <textarea id="command-input" rows="2" spellcheck="false" placeholder="e.g. Team 2 to grid B4…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="team-suggestions" aria-describedby="command-help"></textarea>
+                <textarea id="command-input" accesskey="c" aria-keyshortcuts="Alt+C" rows="2" spellcheck="false" placeholder="e.g. Team 2 to grid B4…" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="team-suggestions" aria-describedby="command-help"></textarea>
                 <div id="team-suggestions" class="team-suggestions" role="listbox" aria-label="Available teams" hidden></div>
               </div>
               <p id="command-help" class="input-help">Try “Team 2 to grid B4” or “Team 2 north east”. Dictate “team” to browse teams. Press Ctrl+Enter to resume the battle.</p>
