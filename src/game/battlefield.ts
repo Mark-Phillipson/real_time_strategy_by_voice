@@ -326,8 +326,11 @@ export class BattlefieldScene extends Phaser.Scene {
       if (!unit.alive) return;
 
       if (unit.kind !== "enemy") {
+        // Enter contact just inside the unit's own firing range so it can
+        // immediately return fire. Use a wider exit radius to avoid flicker.
+        const contactRange = unit.engaged ? unit.range + 25 : Math.max(90, unit.range - 5);
         unit.engaged = this.hostile.some((enemy) =>
-          enemy.alive && Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y) <= unit.range + 10
+          enemy.alive && Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y) <= contactRange
         );
         // Keep the original waypoint: once nearby enemies are defeated or disengage,
         // the unit will continue towards its previous destination automatically.
