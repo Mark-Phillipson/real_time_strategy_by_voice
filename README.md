@@ -11,13 +11,17 @@ The player commands squads and armour through a chat-style command console. The 
 The command console is a standard HTML text area and form. Players use their existing system-wide assistive technology to focus the field, dictate text, and submit it. The game reacts to ordinary browser focus and input events:
 
 - Focusing the command field pauses the simulation before dictation begins.
-- The command box has the native access key `Alt+C` in Microsoft Edge on Windows; the shortcut is displayed beside the field label.
+- Every interactive control has its own application-managed focus shortcut. Hold `Ctrl+Alt` and press the displayed key: Mission `M`, Difficulty `D`, Restart `R`, Command field `C`, Transmit `T`, and Resume/Pause `B`. Active team suggestions use their team number (`1`–`4`).
+- The game handles these combinations itself rather than using browser-native HTML `accesskey`. Shortcuts focus controls; they do not activate buttons or change selections. Use your usual voice command to activate a focused button.
+- The shortcuts avoid the standard published Microsoft Edge keyboard combinations. The page ignores AltGr so alternate keyboard layouts are not treated as shortcuts.
 - The first text edit also pauses the simulation, including dictation inserted by assistive technology.
 - After each submitted order the field releases focus, so the next order must focus it again and therefore triggers the pause before the next utterance.
 - Orders are parsed and applied while time is stopped.
 - The simulation stays paused until the player issues “resume”, presses Ctrl+Enter in the command box, or activates Resume Battle.
 - The player can say “pause” at any time to stop the simulation.
 - Ctrl+Enter in the command box is a dedicated resume shortcut; it does not submit or clear any text currently in the box.
+- Press Up Arrow at the start of the command field to recall the latest submitted order. Keep pressing Up for older orders, and Down to move towards newer orders or restore the draft. The latest 25 orders are remembered in this browser.
+- When no previous orders exist, Up Arrow cycles through common starter orders such as Status report, Help, team movement, Dig in, Attack, Pause, and Resume. The selected suggestion appears in the command field and can be edited before transmission.
 
 No keyboard shortcuts, mouse-only map interactions, or in-game speech facilities are required for issuing orders.
 
