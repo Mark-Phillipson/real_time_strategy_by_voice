@@ -148,6 +148,19 @@ function applyScenario(): void {
   addMessage("HQ / SYSTEM", "Scenario loaded. The simulation is paused. Issue orders before resuming.");
 }
 
+commandInput.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || !event.ctrlKey) return;
+
+  event.preventDefault();
+  const response = battlefield.handleCommand({ type: "resume" });
+  addMessage("HQ / SYSTEM", "CTRL+ENTER — " + response);
+  // Do not submit or discard any text that may already be in the command box.
+  // Releasing focus prevents further dictation while the simulation is running.
+  commandInput.blur();
+  updateTeamSuggestions();
+  updateState();
+});
+
 commandInput.addEventListener("focus", () => {
   battlefield.pauseForCommand();
   updateState();
