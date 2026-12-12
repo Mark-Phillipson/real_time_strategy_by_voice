@@ -18,6 +18,7 @@ new Phaser.Game({
 
 const commandForm = document.querySelector<HTMLFormElement>("#command-form")!;
 const commandInput = document.querySelector<HTMLTextAreaElement>("#command-input")!;
+const teamSuggestions = document.querySelector<HTMLDivElement>("#team-suggestions")!;
 const commandHistory = document.querySelector<HTMLDivElement>("#command-history")!;
 const missionSelect = document.querySelector<HTMLSelectElement>("#mission-select")!;
 const difficultySelect = document.querySelector<HTMLSelectElement>("#difficulty-select")!;
@@ -59,6 +60,50 @@ function addMessage(source: "HQ / SYSTEM" | "COMMANDER", message: string): void 
   wrapper.append(label, body);
   commandHistory.append(wrapper);
   commandHistory.scrollTop = commandHistory.scrollHeight;
+}
+
+function updateTeamSuggestions(): void {
+  const dictatedToken = commandInput.value
+    .replace(/[.,!?]/g, "")
+    .trim()
+    .toLowerCase();
+
+  const isTeamPrompt = /^(team|section|squad)$/.test(dictatedToken);
+  teamSuggestions.replaceChildren();
+  teamSuggestions.hidden = !isTeamPrompt;
+  commandInput.setAttribute("aria-expanded", String(isTeamPrompt));
+  if (!isTeamPrompt) return;
+
+  const activeTeams = battlefield.getTeamRoster().filter((team) => team.available);
+  if (activeTeams.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "team-suggestions-empty";
+    empty.textContent = "No active teams are available.";
+    teamSuggestions.append(empty);
+    return;
+  }
+
+  activeTeams.forEach((team) => {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "team-suggestion";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.setAttribute("aria-label", "Select Team " + team.teamId + ", " + team.name);
+    option.textContent = "TEAM " + team.teamId + "  ·  " + team.name;
+
+    // Keep the command field focused while the player chooses a voice-accessible option.
+    option.addEventListener("mousedown", (event) => event.preventDefault());
+    option.addEventListener("click", () => {
+      commandInput.value = "Team " + team.teamId + " ";
+      teamSuggestions.hidden = true;
+      commandInput.setAttribute("aria-expanded", "false");
+      commandInput.focus();
+      commandInput.setSelectionRange(commandInput.value.length, commandInput.value.length);
+    });
+
+    teamSuggestions.append(option);
+  });
 }
 
 function updateState(): void {
@@ -106,6 +151,7 @@ function applyScenario(): void {
 commandInput.addEventListener("focus", () => {
   battlefield.pauseForCommand();
   updateState();
+  updateTeamSuggestions();
 });
 commandInput.addEventListener("beforeinput", () => {
   battlefield.pauseForCommand();
@@ -114,6 +160,7 @@ commandInput.addEventListener("beforeinput", () => {
 commandInput.addEventListener("input", () => {
   battlefield.pauseForCommand();
   updateState();
+  updateTeamSuggestions();
 });
 
 commandForm.addEventListener("submit", (event) => {
@@ -125,6 +172,7 @@ commandForm.addEventListener("submit", (event) => {
   addMessage("HQ / SYSTEM", response);
   commandInput.value = "";
   commandInput.blur();
+  updateTeamSuggestions();
   updateState();
 });
 
