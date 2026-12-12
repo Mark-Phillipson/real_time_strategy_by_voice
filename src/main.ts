@@ -152,11 +152,12 @@ if (preferences.difficulty && [...difficultySelect.options].some((option) => opt
   difficultySelect.value = preferences.difficulty;
 }
 battlefield.setMission(missionSelect.value, difficultySelect.value);
-missionSummary.textContent = {
+const initialSummaries: Record<string, string> = {
   "northern-relay": "Secure the northern relay station and hold the area for 15 seconds.",
   "river-crossing": "Clear the eastern crossing and secure the bridge approach for 15 seconds.",
   "black-winter": "Break through the fortified line and secure the southern command post."
-}[missionSelect.value];
+};
+missionSummary.textContent = initialSummaries[missionSelect.value];
 updateState();
 
 addMessage("HQ / SYSTEM", "Tactical simulation ready. Focus the command field to pause. Try “Team 2 north east”, “Section 3 dig in”, or “Deploy all tanks west”.");
