@@ -47,14 +47,17 @@ The deployed game is a static browser application. Node.js is not required on th
 - Three selectable operations with distinct objective locations and enemy layouts.
 - Four difficulty settings: Easy, Standard, Hard, and Impossible.
 - Four friendly formations, including an armoured team.
-- Enemy forces, unit movement, basic automatic combat, health, and defensive posture.
+- Enemy forces, unit movement, automatic combat on contact, waypoint pausing and resuming, health, and defensive posture.
 - Capture objective and win/loss state.
-- Natural-language command parser for movement, digging in, attacking, holding position, pause, resume, status, help, and restart.
+- Natural-language command parser for compass movement, 5-by-10 grid-coordinate movement, digging in, attacking, holding position, pause, resume, status, help, and restart.
+- Accessible team suggestions appear when the player dictates “team”, with active team names available as large selectable choices.
 - Mission and difficulty preferences stored in browser localStorage.
 
 ### Example orders
 
 - Take team 2 north east
+- Team 2 to grid B4
+- Move section three to C7
 - Team 1 west
 - Section three dig in
 - Deploy all tanks west
