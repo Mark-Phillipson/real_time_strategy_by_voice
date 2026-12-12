@@ -14,8 +14,9 @@ The command console is a standard HTML text area and form. Players use their exi
 - The first text edit also pauses the simulation, including dictation inserted by assistive technology.
 - After each submitted order the field releases focus, so the next order must focus it again and therefore triggers the pause before the next utterance.
 - Orders are parsed and applied while time is stopped.
-- The simulation stays paused until the player issues “resume” or activates Resume Battle.
+- The simulation stays paused until the player issues “resume”, presses Ctrl+Enter in the command box, or activates Resume Battle.
 - The player can say “pause” at any time to stop the simulation.
+- Ctrl+Enter in the command box is a dedicated resume shortcut; it does not submit or clear any text currently in the box.
 
 No keyboard shortcuts, mouse-only map interactions, or in-game speech facilities are required for issuing orders.
 
