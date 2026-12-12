@@ -416,6 +416,8 @@ export class BattlefieldScene extends Phaser.Scene {
 
     [...this.friendly, ...this.hostile].forEach((unit) => {
       const isEnemy = unit.kind === "enemy";
+      const label = this.labels.get(unit.id);
+      label?.setVisible(unit.alive);
       if (!unit.alive) return;
       const color = isEnemy ? 0xd65f54 : unit.kind === "tank" ? 0xd4a85f : 0x8fbd74;
       const radius = unit.kind === "tank" ? 22 : 17;
@@ -435,7 +437,7 @@ export class BattlefieldScene extends Phaser.Scene {
         g.lineStyle(2, isEnemy ? 0xffb0a7 : 0xd6e8c5, 0.8);
         g.strokeCircle(unit.x, unit.y, radius);
       }
-      this.labels.get(unit.id)?.setPosition(unit.x, unit.y);
+      label?.setPosition(unit.x, unit.y);
 
       const barWidth = unit.kind === "tank" ? 48 : 40;
       const barY = unit.y + radius + 8;
