@@ -1,1 +1,75 @@
-# real_time_strategy_by_voice
+# Frontline Command
+
+A single-player, voice-first real-time strategy prototype set in a near-future World War III scenario.
+
+The player commands squads and armour through a chat-style command console. The battlefield uses tactical pause so a player who dictates orders through assistive technology is not losing game time while composing them.
+
+## Accessibility contract
+
+**Speech recognition is deliberately out of scope.** The game does not request microphone access, listen for speech, transcribe audio, or integrate directly with Talon, Windows Voice Access, Dragon, or any other assistive technology.
+
+The command console is a standard HTML text area and form. Players use their existing system-wide assistive technology to focus the field, dictate text, and submit it. The game reacts to ordinary browser focus and input events:
+
+- Focusing the command field pauses the simulation.
+- The first text edit also pauses the simulation, including dictation inserted by assistive technology.
+- Orders are parsed and applied while time is stopped.
+- The simulation stays paused until the player issues “resume” or activates Resume Battle.
+- The player can say “pause” at any time to stop the simulation.
+
+No keyboard shortcuts, mouse-only map interactions, or in-game speech facilities are required for issuing orders.
+
+## Technology
+
+- **Phaser 4.2.1** — battlefield rendering and real-time simulation.
+- **TypeScript** — command parsing and game rules.
+- **Vite** — development server and static production build.
+- **Browser localStorage** — mission and difficulty preferences, plus completed mission IDs.
+
+There is no game server, account, telemetry, or backend dependency. The production build is static and can be hosted on any static web host. Players only need a modern web browser; no local game installation is needed.
+
+## Run locally for development
+
+Requires Node.js and npm for development only.
+
+    npm install
+    npm run dev
+
+Create a production build:
+
+    npm run build
+    npm run preview
+
+The deployed game is a static browser application. Node.js is not required on the player's machine.
+
+## Current prototype
+
+- Three selectable operations with distinct objective locations and enemy layouts.
+- Four difficulty settings: Easy, Standard, Hard, and Impossible.
+- Four friendly formations, including an armoured team.
+- Enemy forces, unit movement, basic automatic combat, health, and defensive posture.
+- Capture objective and win/loss state.
+- Natural-language command parser for movement, digging in, attacking, holding position, pause, resume, status, help, and restart.
+- Mission and difficulty preferences stored in browser localStorage.
+
+### Example orders
+
+- Take team 2 north east
+- Team 1 west
+- Section three dig in
+- Deploy all tanks west
+- All units attack
+- Team 2 hold position
+- Status report
+- Pause
+- Resume
+
+## Planned direction
+
+1. Improve order grammar, confirmation, and command history.
+2. Add proper unit selection, formations, cover, suppression, line of sight, and vehicle behaviour without making mouse input mandatory.
+3. Add mission objectives, campaign progression, briefings, and more difficulty tuning.
+4. Add save/resume of campaign state in localStorage.
+5. Improve map art, audio, animations, and battlefield feedback.
+6. Add automated parser and simulation tests.
+
+The initial prototype is intentionally a small vertical slice. It establishes the browser architecture and, above all, the pause-first accessibility model before expanding the strategy systems.
