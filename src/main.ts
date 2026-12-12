@@ -110,6 +110,7 @@ function hideSuggestions(): void {
   teamSuggestions.hidden = true;
   teamSuggestions.replaceChildren();
   commandInput.setAttribute("aria-expanded", "false");
+  commandInput.removeAttribute("aria-activedescendant");
 }
 
 function renderDefaultCommandSuggestions(): void {
@@ -125,7 +126,9 @@ function renderDefaultCommandSuggestions(): void {
     option.className = "command-suggestion" + (index === defaultSuggestionIndex ? " is-selected" : "");
     option.setAttribute("role", "option");
     option.setAttribute("aria-selected", String(index === defaultSuggestionIndex));
+    option.id = "command-suggestion-" + index;
     option.textContent = command;
+    if (index === defaultSuggestionIndex) commandInput.setAttribute("aria-activedescendant", option.id);
     teamSuggestions.append(option);
   });
 
@@ -326,7 +329,7 @@ document.addEventListener("keydown", (event) => {
 commandInput.addEventListener("keydown", (event) => {
   if ((event.key === "ArrowUp" || event.key === "ArrowDown") && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
     const hasSelection = commandInput.selectionStart !== commandInput.selectionEnd;
-    const caretIsOnFirstLine = !commandInput.value.slice(0, commandInput.selectionStart).includes("\\n");
+    const caretIsOnFirstLine = !commandInput.value.slice(0, commandInput.selectionStart).includes("\n");
     if (!hasSelection && (caretIsOnFirstLine || isBrowsingHistory || isBrowsingDefaultSuggestions)) {
       event.preventDefault();
       recallPreviousCommand(event.key === "ArrowUp" ? "older" : "newer");
