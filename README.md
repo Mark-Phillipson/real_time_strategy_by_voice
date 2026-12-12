@@ -11,6 +11,7 @@ The player commands squads and armour through a chat-style command console. The 
 The command console is a standard HTML text area and form. Players use their existing system-wide assistive technology to focus the field, dictate text, and submit it. The game reacts to ordinary browser focus and input events:
 
 - Focusing the command field pauses the simulation before dictation begins.
+- The command box has the native access key `Alt+C` in Microsoft Edge on Windows; the shortcut is displayed beside the field label.
 - The first text edit also pauses the simulation, including dictation inserted by assistive technology.
 - After each submitted order the field releases focus, so the next order must focus it again and therefore triggers the pause before the next utterance.
 - Orders are parsed and applied while time is stopped.
