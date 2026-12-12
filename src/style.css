@@ -100,7 +100,7 @@ h2 { margin: 0; font-size: 13px; letter-spacing: .14em; font-weight: 850; }
 .command-panel section + section { border-top: 1px solid #2a3b33; padding-top: 15px; }
 .section-index { color: #72877a; font: 800 10px "Segoe UI", sans-serif; }
 label { display: block; margin: 13px 0 6px; color: #b9c7bc; font-size: 11px; font-weight: 700; letter-spacing: .03em; }
-.command-input-label {
+.control-label, .command-input-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -127,6 +127,36 @@ label { display: block; margin: 13px 0 6px; color: #b9c7bc; font-size: 11px; fon
   font: 800 10px "Segoe UI", sans-serif;
   text-align: center;
 }
+.button-key-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  color: #d5e5cd;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.button-key-hint kbd {
+  min-width: 19px;
+  padding: 3px 4px;
+  border: 1px solid #536b58;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #1b2a22;
+  color: #e1efd5;
+  font: 800 9px "Segoe UI", sans-serif;
+  text-align: center;
+}
+.secondary-button, .primary-button, .resume-button, .team-suggestion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.button-label { min-width: 0; }
+
 select, textarea { width: 100%; border: 1px solid #40564a; background: #0e1714; color: #e3ece2; min-height: 38px; padding: 9px 11px; outline: none; }
 select:focus, textarea:focus, button:focus-visible { outline: 3px solid #c5e29b; outline-offset: 2px; border-color: #c5e29b; }
 .secondary-button, .primary-button, .resume-button {
@@ -155,6 +185,8 @@ textarea::placeholder { color: #708479; }
 .command-input-wrap { position: relative; }
 .team-suggestions {
   display: grid;
+  max-height: 190px;
+  overflow-y: auto;
   gap: 6px;
   margin-top: 7px;
   padding: 8px;
@@ -181,6 +213,27 @@ textarea::placeholder { color: #708479; }
   background: #304a35;
   outline: 3px solid #c5e29b;
   outline-offset: 1px;
+}
+.suggestions-heading {
+  margin: 0 0 3px;
+  padding: 2px 4px 6px;
+  border-bottom: 1px solid #394e40;
+  color: #a8c58a;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.command-suggestion {
+  padding: 6px 8px;
+  border-radius: 3px;
+  color: #bdcbbf;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.command-suggestion.is-selected {
+  border: 1px solid #8cae6d;
+  background: #2a4030;
+  color: #f0f7e9;
 }
 .team-suggestions-empty {
   margin: 0;
