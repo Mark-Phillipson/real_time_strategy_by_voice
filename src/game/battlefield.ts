@@ -1,5 +1,5 @@
 import Phaser from "phaser";
-import type { Direction, GameCommand, UnitSelector } from "./command-parser";
+import type { Direction, GameCommand, GridCoordinate, UnitSelector } from "./command-parser";
 
 type UnitKind = "infantry" | "tank" | "enemy";
 type Unit = {
@@ -19,6 +19,7 @@ type Unit = {
   damage: number;
   cooldown: number;
   stance: "advance" | "normal" | "dug-in" | "aggressive";
+  engaged: boolean;
   alive: boolean;
 };
 type Spawn = { x: number; y: number; name: string };
@@ -165,15 +166,21 @@ export class BattlefieldScene extends Phaser.Scene {
     }
 
     if (command.type === "move") {
-      const destination = this.directionPoint(command.direction);
+      const destination = command.destination.kind === "direction"
+        ? this.directionPoint(command.destination.direction)
+        : this.gridPoint(command.destination.coordinate);
+      const destinationDescription = command.destination.kind === "direction"
+        ? command.destination.direction
+        : "grid " + command.destination.coordinate.row + command.destination.coordinate.column;
       targets.forEach((unit, index) => {
         const offset = (index - (targets.length - 1) / 2) * 24;
         unit.targetX = Phaser.Math.Clamp(destination.x + offset, 50, WIDTH - 50);
         unit.targetY = Phaser.Math.Clamp(destination.y + offset * 0.45, 70, HEIGHT - 60);
         unit.stance = "advance";
       });
+      this.drawBattlefield();
       this.notifyState();
-      return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to move " + command.direction + ". Simulation paused; say “resume” when ready.";
+      return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to move to " + destinationDescription + ". They will stop and engage if they meet an enemy, then continue once the area is clear. Simulation paused; say “resume” when ready.";
     }
     if (command.type === "dig-in") {
       targets.forEach((unit) => {
@@ -262,17 +269,17 @@ export class BattlefieldScene extends Phaser.Scene {
   ): Unit {
     return {
       id, teamId, shortName, name, kind, x, y, targetX: null, targetY: null,
-      hp, maxHp: hp, speed, range, damage, cooldown, stance: "normal", alive: true
+      hp, maxHp: hp, speed, range, damage, cooldown, stance: "normal", engaged: false, alive: true
     };
   }
 
   private createMapLabels(): void {
-    const style = { fontFamily: "Arial, sans-serif", fontSize: "12px", color: "#7f9a8e", fontStyle: "bold" };
-    ["A", "B", "C", "D", "E"].forEach((letter, index) => {
-      this.add.text(34, 82 + index * 112, letter, style).setAlpha(0.65);
-    });
+    const style = { fontFamily: "Arial, sans-serif", fontSize: "12px", color: "#9bb2a4", fontStyle: "bold" };
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"].forEach((number, index) => {
-      this.add.text(92 + index * 90, 24, number, style).setAlpha(0.55);
+      this.add.text(114 + index * 88, 52, number, style).setOrigin(0.5).setAlpha(0.85);
+    });
+    ["A", "B", "C", "D", "E"].forEach((letter, index) => {
+      this.add.text(50, 127.5 + index * 105, letter, style).setOrigin(0.5).setAlpha(0.85);
     });
   }
 
@@ -287,12 +294,21 @@ export class BattlefieldScene extends Phaser.Scene {
     });
   }
 
+  getTeamRoster(): { teamId: number; name: string; available: boolean }[] {
+    return this.friendly.map((unit) => ({ teamId: unit.teamId, name: unit.name, available: unit.alive }));
+  }
+
   private selectUnits(selector: UnitSelector): Unit[] {
     if (selector.kind === "team") return this.friendly.filter((unit) => unit.teamId === selector.teamId);
     if (selector.kind === "type") {
       return this.friendly.filter((unit) => selector.unitType === "tank" ? unit.kind === "tank" : unit.kind === "infantry");
     }
     return this.friendly;
+  }
+
+  private gridPoint(coordinate: GridCoordinate): { x: number; y: number } {
+    const rowIndex = coordinate.row.charCodeAt(0) - "A".charCodeAt(0);
+    return { x: 70 + (coordinate.column - 0.5) * 88, y: 75 + (rowIndex + 0.5) * 105 };
   }
 
   private directionPoint(direction: Direction): { x: number; y: number } {
@@ -307,7 +323,18 @@ export class BattlefieldScene extends Phaser.Scene {
 
   private updateMovement(step: number): void {
     [...this.friendly, ...this.hostile].forEach((unit) => {
-      if (!unit.alive || unit.targetX === null || unit.targetY === null) return;
+      if (!unit.alive) return;
+
+      if (unit.kind !== "enemy") {
+        unit.engaged = this.hostile.some((enemy) =>
+          enemy.alive && Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y) <= unit.range + 10
+        );
+        // Keep the original waypoint: once nearby enemies are defeated or disengage,
+        // the unit will continue towards its previous destination automatically.
+        if (unit.engaged) return;
+      }
+
+      if (unit.targetX === null || unit.targetY === null) return;
       const dx = unit.targetX - unit.x;
       const dy = unit.targetY - unit.y;
       const distance = Math.hypot(dx, dy);
@@ -379,9 +406,9 @@ export class BattlefieldScene extends Phaser.Scene {
     g.clear();
     g.fillStyle(0x172522, 1);
     g.fillRect(0, 0, WIDTH, HEIGHT);
-    g.lineStyle(1, 0x385149, 0.36);
-    for (let x = 90; x < WIDTH; x += 90) g.lineBetween(x, 48, x, HEIGHT - 22);
-    for (let y = 80; y < HEIGHT; y += 112) g.lineBetween(40, y, WIDTH - 24, y);
+    g.lineStyle(1, 0x496157, 0.5);
+    for (let column = 0; column <= 10; column++) g.lineBetween(70 + column * 88, 75, 70 + column * 88, 600);
+    for (let row = 0; row <= 5; row++) g.lineBetween(70, 75 + row * 105, 950, 75 + row * 105);
 
     g.lineStyle(17, 0x2a3933, 0.95);
     g.lineBetween(60, 575, 390, 420);
@@ -402,6 +429,12 @@ export class BattlefieldScene extends Phaser.Scene {
       g.fillCircle(x, y, radius);
       g.lineStyle(2, 0x4a604d, 0.55);
       g.strokeCircle(x, y, radius);
+    });
+
+    this.friendly.filter((unit) => unit.alive && unit.targetX !== null && unit.targetY !== null).forEach((unit) => {
+      g.lineStyle(2, 0xa7c98b, 0.45);
+      g.lineBetween(unit.x, unit.y, unit.targetX!, unit.targetY!);
+      g.strokeRect(unit.targetX! - 7, unit.targetY! - 7, 14, 14);
     });
 
     const objective = this.mission.objective;
@@ -425,6 +458,10 @@ export class BattlefieldScene extends Phaser.Scene {
       if (unit.stance === "dug-in") {
         g.lineStyle(3, 0xc5df9b, 0.9);
         g.strokeCircle(unit.x, unit.y, radius + 8);
+      }
+      if (unit.engaged) {
+        g.lineStyle(3, 0xe6a45f, 0.95);
+        g.strokeCircle(unit.x, unit.y, radius + 13);
       }
       if (unit.kind === "tank") {
         g.fillStyle(color, 0.95);
@@ -456,9 +493,10 @@ export class BattlefieldScene extends Phaser.Scene {
   private getStatusReport(): string {
     const friendly = this.friendly.filter((unit) => unit.alive).length;
     const hostile = this.hostile.filter((unit) => unit.alive).length;
+    const engaged = this.friendly.filter((unit) => unit.alive && unit.engaged).length;
     const percent = Math.round((this.captureSeconds / 15) * 100);
     return "Situation report: " + friendly + " friendly units operational; " + hostile +
-      " hostile units remain. Objective secured " + percent + "%. " +
+      " hostile units remain; " + engaged + " friendly units in contact. Objective secured " + percent + "%. " +
       (this.paused ? "Simulation paused." : "Simulation running.");
   }
 
