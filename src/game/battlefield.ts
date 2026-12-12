@@ -86,7 +86,7 @@ const difficultyScale: Record<string, number> = { easy: 0.72, standard: 1, hard:
 export class BattlefieldScene extends Phaser.Scene {
   onStateChange?: (state: BattleState) => void;
   onMissionComplete?: (missionId: string) => void;
-  private graphics!: Phaser.GameObjects.Graphics;
+  private graphics?: Phaser.GameObjects.Graphics;
   private labels = new Map<string, Phaser.GameObjects.Text>();
   private friendly: Unit[] = [];
   private hostile: Unit[] = [];
@@ -130,7 +130,7 @@ export class BattlefieldScene extends Phaser.Scene {
   setMission(missionId: string, difficulty: string): void {
     this.mission = missions.find((item) => item.id === missionId) ?? missions[0];
     this.difficulty = difficultyScale[difficulty] ? difficulty : "standard";
-    this.resetScenario();
+    if (this.graphics) this.resetScenario();
   }
 
   handleCommand(command: GameCommand): string {
@@ -181,6 +181,7 @@ export class BattlefieldScene extends Phaser.Scene {
         unit.targetY = null;
         unit.stance = "dug-in";
       });
+      this.drawBattlefield();
       this.notifyState();
       return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " digging in. Defensive posture established.";
     }
@@ -190,6 +191,7 @@ export class BattlefieldScene extends Phaser.Scene {
         unit.targetY = null;
         unit.stance = "normal";
       });
+      this.drawBattlefield();
       this.notifyState();
       return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to hold position.";
     }
@@ -199,6 +201,7 @@ export class BattlefieldScene extends Phaser.Scene {
         unit.targetY = null;
         unit.stance = "aggressive";
       });
+      this.drawBattlefield();
       this.notifyState();
       return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to engage hostile forces.";
     }
@@ -327,14 +330,16 @@ export class BattlefieldScene extends Phaser.Scene {
       if (!unit.alive) return;
       unit.cooldown -= delta;
       const enemies = unit.kind === "enemy" ? this.friendly : this.hostile;
+      const attackRange = unit.stance === "aggressive" ? unit.range * 1.4 : unit.range;
       const target = enemies
         .filter((enemy) => enemy.alive)
         .map((enemy) => ({ enemy, distance: Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y) }))
-        .filter((entry) => entry.distance <= unit.range)
+        .filter((entry) => entry.distance <= attackRange)
         .sort((a, b) => a.distance - b.distance)[0]?.enemy;
       if (target && unit.cooldown <= 0) {
         const coverMultiplier = target.stance === "dug-in" ? 0.42 : 1;
-        target.hp -= unit.damage * coverMultiplier;
+        const aggressionBonus = unit.stance === "aggressive" ? 1.25 : 1;
+        target.hp -= unit.damage * aggressionBonus * coverMultiplier;
         unit.cooldown = unit.kind === "tank" ? 1150 : 1450;
         if (target.hp <= 0) {
           target.hp = 0;
@@ -369,6 +374,7 @@ export class BattlefieldScene extends Phaser.Scene {
   }
 
   private drawBattlefield(): void {
+    if (!this.graphics) return;
     const g = this.graphics;
     g.clear();
     g.fillStyle(0x172522, 1);
