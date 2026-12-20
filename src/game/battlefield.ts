@@ -180,7 +180,7 @@ export class BattlefieldScene extends Phaser.Scene {
       });
       this.drawBattlefield();
       this.notifyState();
-      return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to move to " + destinationDescription + ". They will stop and engage if they meet an enemy, then continue once the area is clear. Simulation paused; say “resume” when ready.";
+      return targets.length + " unit" + (targets.length === 1 ? "" : "s") + " ordered to move to " + destinationDescription + ". Tanks can fire while advancing; infantry will halt only when enemies get very close. Simulation paused; say “resume” when ready.";
     }
     if (command.type === "dig-in") {
       targets.forEach((unit) => {
@@ -326,15 +326,20 @@ export class BattlefieldScene extends Phaser.Scene {
       if (!unit.alive) return;
 
       if (unit.kind !== "enemy") {
-        // Enter contact just inside the unit's own firing range so it can
-        // immediately return fire. Use a wider exit radius to avoid flicker.
+        // Engagement controls the combat indicator, not movement. Tanks can
+        // keep advancing while firing; infantry only halt when an enemy is
+        // dangerously close. A wider exit radius prevents the indicator flickering.
+        const nearestEnemyDistance = this.hostile
+          .filter((enemy) => enemy.alive)
+          .reduce((nearest, enemy) =>
+            Math.min(nearest, Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y)),
+            Number.POSITIVE_INFINITY
+          );
         const contactRange = unit.engaged ? unit.range + 25 : Math.max(90, unit.range - 5);
-        unit.engaged = this.hostile.some((enemy) =>
-          enemy.alive && Phaser.Math.Distance.Between(unit.x, unit.y, enemy.x, enemy.y) <= contactRange
-        );
-        // Keep the original waypoint: once nearby enemies are defeated or disengage,
-        // the unit will continue towards its previous destination automatically.
-        if (unit.engaged) return;
+        unit.engaged = nearestEnemyDistance <= contactRange;
+
+        const infantryStopRange = 55;
+        if (unit.kind === "infantry" && nearestEnemyDistance <= infantryStopRange) return;
       }
 
       if (unit.targetX === null || unit.targetY === null) return;
