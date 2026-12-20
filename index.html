@@ -65,20 +65,33 @@
               </div>
               <span class="section-index">01</span>
             </div>
-            <label class="control-label" for="mission-select">Select operation <span class="access-key-hint">Talon: <code>game mission</code></span></label>
-            <select id="mission-select" data-access-key="m" aria-keyshortcuts="Control+Alt+M">
-              <option value="northern-relay">Operation Northern Relay</option>
-              <option value="river-crossing">Operation River Crossing</option>
-              <option value="black-winter">Operation Black Winter</option>
-            </select>
-            <label class="control-label" for="difficulty-select">Threat assessment <span class="access-key-hint">Talon: <code>game difficulty</code></span></label>
-            <select id="difficulty-select" data-access-key="d" aria-keyshortcuts="Control+Alt+D">
-              <option value="easy">Easy · Training</option>
-              <option value="standard" selected>Standard · Operational</option>
-              <option value="hard">Hard · Severe</option>
-              <option value="impossible">Impossible · No margin</option>
-            </select>
-            <button class="secondary-button full-width" id="restart-button" type="button" data-access-key="r" aria-keyshortcuts="Control+Alt+R"><span class="button-label">RESTART OPERATION</span><span class="button-key-hint">game restart</span></button>
+            <div class="operation-readout" aria-live="polite">
+              <span><strong>OPERATION</strong> <span id="brief-mission-name">Operation Northern Relay</span></span>
+              <span><strong>THREAT</strong> <span id="brief-difficulty-name">Standard · Operational</span></span>
+            </div>
+            <div class="mission-actions">
+              <button class="secondary-button" id="restart-button" type="button" data-access-key="r" aria-keyshortcuts="Control+Alt+R"><span class="button-label">RESTART OPERATION</span><span class="button-key-hint">game restart</span></button>
+              <button class="secondary-button" id="toggle-settings-button" type="button" aria-expanded="false" aria-controls="scenario-settings">SHOW OPTIONS</button>
+            </div>
+            <div id="scenario-settings" class="scenario-settings" hidden>
+              <div class="scenario-setting">
+                <label class="control-label" for="mission-select">Select operation <span class="access-key-hint">Talon: <code>game mission</code></span></label>
+                <select id="mission-select" data-access-key="m" aria-keyshortcuts="Control+Alt+M">
+                  <option value="northern-relay">Operation Northern Relay</option>
+                  <option value="river-crossing">Operation River Crossing</option>
+                  <option value="black-winter">Operation Black Winter</option>
+                </select>
+              </div>
+              <div class="scenario-setting">
+                <label class="control-label" for="difficulty-select">Threat assessment <span class="access-key-hint">Talon: <code>game difficulty</code></span></label>
+                <select id="difficulty-select" data-access-key="d" aria-keyshortcuts="Control+Alt+D">
+                  <option value="easy">Easy · Training</option>
+                  <option value="standard" selected>Standard · Operational</option>
+                  <option value="hard">Hard · Severe</option>
+                  <option value="impossible">Impossible · No margin</option>
+                </select>
+              </div>
+            </div>
           </section>
 
           <section class="command-section">
