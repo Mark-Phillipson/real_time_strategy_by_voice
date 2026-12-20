@@ -330,6 +330,20 @@ document.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (!/^[a-z0-9]$/.test(key)) return;
 
+  // A team shortcut starts a multi-part order by inserting its selector
+  // into the command field. The player can then dictate a destination or action.
+  if (/^[1-4]$/.test(key)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    commandInput.value = "Team " + key + " ";
+    resetCommandNavigation();
+    commandInput.focus();
+    commandInput.setSelectionRange(commandInput.value.length, commandInput.value.length);
+    updateTeamSuggestions();
+    updateState();
+    return;
+  }
+
   const target = document.querySelector<HTMLElement>('[data-access-key="' + key + '"]');
   if (!target || target.matches(":disabled")) return;
 
