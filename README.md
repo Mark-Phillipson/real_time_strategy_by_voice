@@ -34,19 +34,86 @@ No keyboard shortcuts, mouse-only map interactions, or in-game speech facilities
 
 There is no game server, account, telemetry, or backend dependency. The production build is static and can be hosted on any static web host. Players only need a modern web browser; no local game installation is needed.
 
-## Run locally for development
+## Run locally
 
-Requires Node.js and npm for development only.
+To run the game on Windows, use PowerShell. You only need Node.js for running the development server and building the project; the game itself runs in your browser.
 
-    npm install
-    npm run dev
+### 1. Install Node.js
 
-Create a production build:
+Install the **Node.js 22 LTS** release from [nodejs.org](https://nodejs.org/en/download/). npm is included with Node.js.
 
-    npm run build
-    npm run preview
+After installation, open a new PowerShell window and check that both are available:
 
-The deployed game is a static browser application. Node.js is not required on the player's machine.
+```powershell
+node --version
+npm --version
+```
+
+### 2. Download the game
+
+Clone the prototype branch from GitHub. The example below puts the project in `C:\Development\real_time_strategy_by_voice`:
+
+```powershell
+New-Item -ItemType Directory -Force C:\Development | Out-Null
+Set-Location C:\Development
+git clone --branch feature/voice-first-rts-prototype --single-branch https://github.com/Mark-Phillipson/real_time_strategy_by_voice.git
+Set-Location .\real_time_strategy_by_voice
+```
+
+This requires Git to be installed. If you already have a local copy of the repository, you do not need to clone it again; change to the repository folder and run `git pull` to get the latest branch changes.
+
+### 3. Install the project dependencies
+
+Run this once after cloning, or again whenever the project dependencies change:
+
+```powershell
+npm install
+```
+
+### 4. Start the game
+
+From the project folder, run:
+
+```powershell
+npm run dev
+```
+
+Vite starts a local development server. PowerShell displays a local address, normally:
+
+```text
+http://localhost:5173/
+```
+
+Open that address in Microsoft Edge. The game should appear, initially paused and ready for orders. Keep the PowerShell window open while playing; it is hosting the development server.
+
+To stop the server, return to PowerShell and press `Ctrl+C`.
+
+### 5. Start it again later
+
+Once the project has been cloned and its dependencies installed, you do not need to repeat those setup steps. Open PowerShell and run:
+
+```powershell
+Set-Location C:\Development\real_time_strategy_by_voice
+npm run dev
+```
+
+Then open [http://localhost:5173/](http://localhost:5173/) in Edge.
+
+### Optional: check a production build
+
+To check that TypeScript and the production bundle build successfully:
+
+```powershell
+npm run build
+```
+
+To serve that production build locally:
+
+```powershell
+npm run preview
+```
+
+Use the local URL printed by Vite to open the preview in your browser. The normal development command is still `npm run dev`.
 
 ## Current prototype
 
