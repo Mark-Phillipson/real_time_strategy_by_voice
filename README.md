@@ -11,7 +11,7 @@ The player commands squads and armour through a chat-style command console. The 
 The command console is a standard HTML text area and form. Players use their existing system-wide assistive technology to focus the field, dictate text, and submit it. The game reacts to ordinary browser focus and input events:
 
 - Focusing the command field pauses the simulation before dictation begins.
-- Every interactive control has its own application-managed focus shortcut. Hold `Ctrl+Alt` and press the displayed key: Mission `M`, Difficulty `D`, Restart `R`, Command field `C`, Transmit `T`, and Resume/Pause `B`. Active team suggestions use their team number (`1`–`4`).
+- The interface displays the matching Talon command beside each control: `game mission`, `game difficulty`, `game restart`, `game command`, `game transmit`, and `game resume`. Active team suggestions show `game team one` through `game team four`. These commands are supplied by the companion files in the `talon_my_stuff/games/frontline_command` folder; the game itself does not integrate with Talon.
 - The game handles these combinations itself rather than using browser-native HTML `accesskey`. Shortcuts focus controls; they do not activate buttons or change selections. Use your usual voice command to activate a focused button.
 - The shortcuts avoid the standard published Microsoft Edge keyboard combinations. The page ignores AltGr so alternate keyboard layouts are not treated as shortcuts.
 - The first text edit also pauses the simulation, including dictation inserted by assistive technology.
