@@ -356,16 +356,22 @@ commandInput.addEventListener("keydown", (event) => {
     return;
   }
 
-  if (event.key !== "Enter" || !event.ctrlKey) return;
+  if (event.key === "Enter" && event.ctrlKey) {
+    event.preventDefault();
+    const response = battlefield.handleCommand({ type: "resume" });
+    addMessage("HQ / SYSTEM", "CTRL+ENTER — " + response);
+    // Do not submit or discard any text that may already be in the command box.
+    // Releasing focus prevents further dictation while the simulation is running.
+    commandInput.blur();
+    updateTeamSuggestions();
+    updateState();
+    return;
+  }
 
-  event.preventDefault();
-  const response = battlefield.handleCommand({ type: "resume" });
-  addMessage("HQ / SYSTEM", "CTRL+ENTER — " + response);
-  // Do not submit or discard any text that may already be in the command box.
-  // Releasing focus prevents further dictation while the simulation is running.
-  commandInput.blur();
-  updateTeamSuggestions();
-  updateState();
+  if (event.key === "Enter" && !event.shiftKey && !event.altKey && !event.metaKey) {
+    event.preventDefault();
+    transmitOrder(true);
+  }
 });
 
 commandInput.addEventListener("focus", () => {
@@ -385,18 +391,33 @@ commandInput.addEventListener("input", () => {
   updateTeamSuggestions();
 });
 
-commandForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+function transmitOrder(keepFocus: boolean): void {
   const raw = commandInput.value.trim();
   if (!raw) return;
+
   addMessage("COMMANDER", raw);
   saveSubmittedCommand(raw);
   const response = battlefield.handleCommand(parseCommand(raw));
   addMessage("HQ / SYSTEM", response);
+
   commandInput.value = "";
-  commandInput.blur();
+  resetCommandNavigation();
+  hideSuggestions();
+
+  if (keepFocus) {
+    // Enter sends the order but leaves the command field ready for the next dictation.
+    commandInput.focus();
+  } else {
+    commandInput.blur();
+  }
+
   updateTeamSuggestions();
   updateState();
+}
+
+commandForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  transmitOrder(false);
 });
 
 resumeButton.addEventListener("click", () => {
