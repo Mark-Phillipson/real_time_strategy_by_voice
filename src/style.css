@@ -271,3 +271,54 @@ textarea::placeholder { color: #708479; }
   .map-overlay { font-size: 7px; }
   .app-footer { flex-direction: column; font-size: 8px; }
 }
+
+
+/* Compact, initially collapsed operation brief */
+.operation-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 13px;
+  padding: 9px 10px;
+  border: 1px solid #34483b;
+  border-radius: 4px;
+  background: rgba(126, 158, 93, .07);
+  color: #d6e2d4;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.operation-readout > span { min-width: 0; }
+.operation-readout strong {
+  margin-right: 5px;
+  color: #91a69a;
+  font-size: 9px;
+  letter-spacing: .1em;
+}
+.mission-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 9px;
+}
+.mission-actions .secondary-button {
+  min-width: 0;
+  margin-top: 0;
+  justify-content: center;
+  text-align: center;
+}
+.scenario-settings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2a3b33;
+}
+.scenario-settings[hidden] { display: none !important; }
+.scenario-setting label { margin-top: 0; }
+@media (max-width: 520px) {
+  .operation-readout { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .scenario-settings { grid-template-columns: 1fr; }
+  .mission-actions { grid-template-columns: 1fr 1fr; }
+}
