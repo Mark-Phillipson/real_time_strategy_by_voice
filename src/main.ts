@@ -24,6 +24,10 @@ const missionSelect = document.querySelector<HTMLSelectElement>("#mission-select
 const difficultySelect = document.querySelector<HTMLSelectElement>("#difficulty-select")!;
 const resumeButton = document.querySelector<HTMLButtonElement>("#resume-button")!;
 const restartButton = document.querySelector<HTMLButtonElement>("#restart-button")!;
+const toggleSettingsButton = document.querySelector<HTMLButtonElement>("#toggle-settings-button")!;
+const scenarioSettings = document.querySelector<HTMLDivElement>("#scenario-settings")!;
+const briefMissionName = document.querySelector<HTMLElement>("#brief-mission-name")!;
+const briefDifficultyName = document.querySelector<HTMLElement>("#brief-difficulty-name")!;
 const stateText = document.querySelector<HTMLSpanElement>("#battle-state-text")!;
 const statePanel = document.querySelector<HTMLDivElement>("#battle-state")!;
 const friendlyCount = document.querySelector<HTMLElement>("#friendly-count")!;
@@ -294,8 +298,20 @@ battlefield.onMissionComplete = (missionId) => {
   addMessage("HQ / SYSTEM", "MISSION COMPLETE. Objective secured. Mission progress saved in this browser.");
 };
 
+function updateBriefReadout(): void {
+  briefMissionName.textContent = missionSelect.selectedOptions[0]?.textContent ?? missionSelect.value;
+  briefDifficultyName.textContent = difficultySelect.selectedOptions[0]?.textContent ?? difficultySelect.value;
+}
+
+function setScenarioSettingsExpanded(expanded: boolean): void {
+  scenarioSettings.hidden = !expanded;
+  toggleSettingsButton.setAttribute("aria-expanded", String(expanded));
+  toggleSettingsButton.textContent = expanded ? "HIDE OPTIONS" : "SHOW OPTIONS";
+}
+
 function applyScenario(): void {
   battlefield.setMission(missionSelect.value, difficultySelect.value);
+  updateBriefReadout();
   const summaries: Record<string, string> = {
     "northern-relay": "Secure the northern relay station and hold the area for 15 seconds.",
     "river-crossing": "Clear the eastern crossing and secure the bridge approach for 15 seconds.",
@@ -315,7 +331,14 @@ document.addEventListener("keydown", (event) => {
   if (!/^[a-z0-9]$/.test(key)) return;
 
   const target = document.querySelector<HTMLElement>('[data-access-key="' + key + '"]');
-  if (!target || target.matches(":disabled") || target.closest("[hidden]")) return;
+  if (!target || target.matches(":disabled")) return;
+
+  // The mission and difficulty Talon commands should open the collapsed
+  // options area before focusing their respective select controls.
+  if ((key === "m" || key === "d") && scenarioSettings.hidden) {
+    setScenarioSettingsExpanded(true);
+  }
+  if (target.closest("[hidden]")) return;
 
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -383,6 +406,10 @@ resumeButton.addEventListener("click", () => {
   updateState();
 });
 
+toggleSettingsButton.addEventListener("click", () => {
+  setScenarioSettingsExpanded(scenarioSettings.hidden);
+});
+
 restartButton.addEventListener("click", () => {
   battlefield.handleCommand({ type: "restart" });
   addMessage("HQ / SYSTEM", "Operation restarted. All units restored.");
@@ -406,6 +433,8 @@ const initialSummaries: Record<string, string> = {
   "black-winter": "Break through the fortified line and secure the southern command post."
 };
 missionSummary.textContent = initialSummaries[missionSelect.value];
+updateBriefReadout();
+setScenarioSettingsExpanded(false);
 updateState();
 
 addMessage("HQ / SYSTEM", "Tactical simulation ready. Focus the command field to pause. Try “Team 2 north east”, “Section 3 dig in”, or “Deploy all tanks west”.");
