@@ -183,12 +183,8 @@ function updateTeamSuggestions(): void {
 
     const shortcutHint = document.createElement("span");
     shortcutHint.className = "button-key-hint";
-    ["Ctrl", "Alt", String(team.teamId)].forEach((part, index) => {
-      if (index > 0) shortcutHint.append(document.createTextNode("+"));
-      const key = document.createElement("kbd");
-      key.textContent = part;
-      shortcutHint.append(key);
-    });
+    const teamWord = ["one", "two", "three", "four"][team.teamId - 1];
+    shortcutHint.textContent = "game team " + teamWord;
     option.append(optionLabel, shortcutHint);
 
     // Keep the command field focused while the player chooses a voice-accessible option.
